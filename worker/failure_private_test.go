@@ -1,0 +1,3 @@
+package worker
+import("context";"testing";"github.com/11DingKing/apprenticeship-quality-go/repository";"github.com/11DingKing/apprenticeship-quality-go/storage")
+func TestFailedJobRemainsRetryable(t *testing.T){db,e:=storage.Open(context.Background(),":memory:");if e!=nil{t.Fatal(e)};defer db.Close();if e=storage.Migrate(context.Background(),db);e!=nil{t.Fatal(e)};j:=repository.Jobs{DB:db.SQL};if e=j.Enqueue(context.Background(),"", "x");e!=nil{t.Fatal(e)};w:=&Worker{Jobs:j,Stop:make(chan struct{})};w.once(context.Background());var n int;if e=db.SQL.QueryRow("SELECT count(*) FROM jobs WHERE completed_at IS NULL AND attempts=1").Scan(&n);e!=nil{t.Fatal(e)};if n!=1{t.Fatalf("retryable=%d",n)}}
