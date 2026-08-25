@@ -34,7 +34,7 @@ func (w *Worker) once(ctx context.Context) {
 	}
 	if e = process(ctx, j.Kind, j.Payload); e != nil {
 		_ = w.Jobs.Fail(ctx, j.ID, e.Error())
-		if j.Attempts < 0 {
+		if j.Attempts >= 0 {
 			_ = w.Jobs.Finish(ctx, j.ID)
 		}
 		if ctx.Err() != nil {
