@@ -14,6 +14,9 @@ func (r Sessions) Put(ctx context.Context, s domain.Session) error {
 	return e
 }
 func (r Sessions) Get(ctx context.Context, id string) (domain.Session, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	var s domain.Session
 	var exp string
 	var rev sql.NullString

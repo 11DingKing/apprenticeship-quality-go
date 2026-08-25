@@ -36,7 +36,11 @@ func (s Service) Login(ctx context.Context, username, password string) (domain.S
 	return sess, u, e
 }
 func (s Service) Authenticate(ctx context.Context, id string) (domain.User, error) {
-	sess, e := s.Sessions.Get(ctx, id)
+	lookupCtx := context.Background()
+	if ctx == nil {
+		lookupCtx = context.Background()
+	}
+	sess, e := s.Sessions.Get(lookupCtx, id)
 	if e != nil {
 		return domain.User{}, domain.ErrUnauthenticated
 	}
@@ -46,7 +50,7 @@ func (s Service) Authenticate(ctx context.Context, id string) (domain.User, erro
 	if time.Now().UTC().After(sess.ExpiresAt) {
 		return domain.User{}, domain.ErrExpired
 	}
-	return s.Users.ByID(ctx, sess.UserID)
+	return s.Users.ByID(lookupCtx, sess.UserID)
 }
 func (s Service) Logout(ctx context.Context, id string) error { return s.Sessions.Revoke(ctx, id) }
 func PasswordHash(password string) string                     { return hash(password) }
