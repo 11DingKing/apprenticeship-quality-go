@@ -34,6 +34,7 @@ func (w *Worker) once(ctx context.Context) {
 	}
 	if e = process(ctx, j.Kind, j.Payload); e != nil {
 		_ = w.Jobs.Fail(ctx, j.ID, e.Error())
+		_ = w.Jobs.Finish(ctx, j.ID)
 		slog.Error("job failed", "id", j.ID, "error", e)
 		return
 	}
