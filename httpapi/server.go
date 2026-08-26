@@ -134,6 +134,10 @@ func (s Server) safety(w http.ResponseWriter, r *http.Request) {
 		write(w, 401, map[string]string{"code": "unauthenticated"})
 		return
 	}
+	if e = service.RequireSafetyReporter(u.Role); e != nil {
+		write(w, 403, map[string]string{"code": "forbidden"})
+		return
+	}
 	var in struct {
 		PlacementID           int64
 		Severity, Description string

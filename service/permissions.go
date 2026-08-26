@@ -17,6 +17,13 @@ func RequireTeacher(role domain.Role) error {
 	return Require(role, domain.RoleTeacher, domain.RoleAdmin)
 }
 func RequireSafety(role domain.Role) error { return Require(role, domain.RoleSafety, domain.RoleAdmin) }
+
+func RequireSafetyReporter(role domain.Role) error {
+	// Safety events (injury/hazard reports) must be filed by safety
+	// management staff. Teaching roles are not permitted to submit them,
+	// so the gate mirrors RequireSafety rather than RequireTeacher.
+	return RequireSafety(role)
+}
 func RequireMentor(role domain.Role) error {
 	return Require(role, domain.RoleMentor, domain.RoleTeacher, domain.RoleAdmin)
 }
